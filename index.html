@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini OS Retro</title>
+<style>
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #004080;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    overflow: hidden;
+    -webkit-user-select: none; /* Safari */
+    -moz-user-select: none;    /* Firefox */
+    -ms-user-select: none;     /* IE10+ */
+    user-select: none;         /* Standard */
+}
+
+/* Barra de tareas */
+#taskbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background: #00264d;
+    line-height: 30px;
+    padding-left: 5px;
+    font-size: 14px;
+}
+
+/* Ventanas */
+.window {
+    position: absolute;
+    width: 300px;
+    height: 200px;
+    background: #0073e6;
+    border: 2px solid #fff;
+    padding: 5px;
+    box-sizing: border-box;
+    cursor: default;
+}
+
+.window-header {
+    background: #0059b3;
+    padding: 3px;
+    font-weight: bold;
+    cursor: move;
+}
+
+.close-btn {
+    float: right;
+    cursor: pointer;
+    color: #ff0000;
+}
+
+/* Iconos de escritorio */
+.icon {
+    width: 60px;
+    text-align: center;
+    display: inline-block;
+    margin: 10px;
+    cursor: pointer;
+    background: #0066cc;
+    padding: 5px;
+    border: 2px solid #fff;
+    box-sizing: border-box;
+}
+
+.icon img {
+    width: 48px;
+    height: 48px;
+}
+</style>
+</head>
+<body>
+
+<div id="taskbar">Mini OS Retro</div>
+
+<!-- Iconos de escritorio -->
+<div class="icon" onclick="openWindow('Mi Ventana 1')">
+    <img src="https://via.placeholder.com/48" alt="icono1">
+    <div>App 1</div>
+</div>
+
+<div class="icon" onclick="openWindow('Mi Ventana 2')">
+    <img src="https://via.placeholder.com/48" alt="icono2">
+    <div>App 2</div>
+</div>
+
+<div class="icon" onclick="openWindow('Mi Ventana 3')">
+    <img src="https://via.placeholder.com/48" alt="icono3">
+    <div>App 3</div>
+</div>
+
+<div class="icon" onclick="openWindow('Mi Ventana 4')">
+    <img src="https://via.placeholder.com/48" alt="icono4">
+    <div>App 4</div>
+</div>
+
+<!-- Plantilla de ventana -->
+<div id="windowTemplate" class="window" style="display:none;">
+    <div class="window-header">
+        <span class="title"></span>
+        <span class="close-btn" onclick="closeWindow(this)">X</span>
+    </div>
+    <div class="window-content">
+        Contenido de la ventana
+    </div>
+</div>
+
+<script>
+// Evitar selección de texto al arrastrar
+document.onmousedown = function(e){ e.preventDefault(); return false; };
+
+function openWindow(title) {
+    var template = document.getElementById('windowTemplate');
+    var newWin = template.cloneNode(true);
+    newWin.style.display = 'block';
+    newWin.style.left = '50px';
+    newWin.style.top = '50px';
+    newWin.id = '';
+    newWin.getElementsByClassName('title')[0].innerHTML = title;
+    document.body.appendChild(newWin);
+    makeDraggable(newWin);
+}
+
+function closeWindow(el) {
+    var win = el.parentNode.parentNode;
+    document.body.removeChild(win);
+}
+
+function makeDraggable(el) {
+    var header = el.getElementsByClassName('window-header')[0];
+    var offsetX = 0, offsetY = 0, mouseX = 0, mouseY = 0;
+
+    header.onmousedown = function(e) {
+        e.preventDefault(); // Evitar selección de texto
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        document.onmousemove = drag;
+        document.onmouseup = stopDrag;
+        return false;
+    }
+
+    function drag(e) {
+        offsetX = e.clientX - mouseX;
+        offsetY = e.clientY - mouseY;
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        el.style.left = (el.offsetLeft + offsetX) + "px";
+        el.style.top = (el.offsetTop + offsetY) + "px";
+    }
+
+    function stopDrag() {
+        document.onmousemove = null;
+        document.onmouseup = null;
+    }
+}
+</script>
+</body>
+</html>
